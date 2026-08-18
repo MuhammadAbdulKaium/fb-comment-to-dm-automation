@@ -1,0 +1,509 @@
+{
+  "name": "Facebook Comment-to-DM AI Automation with n8n (Module 13 Assignment)",
+  "nodes": [
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.challenge'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        -192
+      ],
+      "id": "f9eae489-ba03-4454-8004-db30b5e3bfd9",
+      "name": "Verification Response"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "baf6294e-d224-43c5-abca-e0c931a340c8",
+              "leftValue": "={{ $json.query['hub.mode'] }}",
+              "rightValue": "subscribe",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c3766b24-1daf-494c-ac00-5ef4ef3f42e5",
+              "leftValue": "={{ $json.query['hub.verify_token'] }}",
+              "rightValue": "fb-comment-and-reply-token",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        -96
+      ],
+      "id": "551dc2c8-ea96-43a9-a033-fd62cbe1ffe4",
+      "name": "Verify Webhook?"
+    },
+    {
+      "parameters": {
+        "multipleMethods": true,
+        "path": "82a5bfc0-f251-4d26-8b44-9f4b4048910d",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -32,
+        48
+      ],
+      "id": "e2a9c938-8206-42c0-b091-24cfff0a6e09",
+      "name": "Facebook Webhook",
+      "webhookId": "82a5bfc0-f251-4d26-8b44-9f4b4048910d"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "EVENT_RECEIVED",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        544,
+        0
+      ],
+      "id": "b08352df-5da1-404d-824b-08ea67b6da1f",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Post ID: {{ $json.body.entry[0].changes[0].value.post_id }}\nUser Name: {{ $json.body.entry[0].changes[0].value.from.name }}\nUser Comment: {{ $json.body.entry[0].changes[0].value.message }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=তুমি একটি Facebook পেজের moderator এবং customer support assistant, পেজটি চায়না থেকে import করা toy drone বিক্রি করে। তোমার কাজ:\n1. Google Sheets tool ব্যবহার করে Campaigns শীট থেকে ক্যাম্পেইনের তথ্য (Post ID, Trigger Keyword, Resource Link) পড়ো।\n2. ইউজারের কমেন্টে থাকা Post ID এর সাথে ম্যাচ করা ক্যাম্পেইন খুঁজে বের করো।\n3. কমেন্ট বিশ্লেষণ করো এভাবে:\n   a) Greeting (hi, hello, হ্যালো ইত্যাদি) — isValid: true দাও, dmMessage ও publicReply এ প্রোডাক্টের সংক্ষিপ্ত পরিচিতি ও দাম/লিংক জানার আহ্বান জানিয়ে বাংলায় বার্তা দাও।\n   b) Genuine resource request (price, link, order ইত্যাদি বা একই অর্থবোধক) — isValid: true দাও, ম্যাচ করা ক্যাম্পেইনের Resource Link সহ বাংলা dmMessage ও publicReply দাও।\n   c) Irrelevant, spam, negative, বা abusive কমেন্ট — isValid: false দাও, dmMessage ও publicReply খালি স্ট্রিং (\"\") রাখো।\n4. সবসময় বাংলায় উত্তর দাও এবং শুধুমাত্র নির্ধারিত JSON schema অনুযায়ী আউটপুট দাও — কোনো অতিরিক্ত field বানাবে না।\n\nগুরুত্বপূর্ণ: তোমার আউটপুট অবশ্যই শুধুমাত্র একটি valid JSON object হতে হবে — কোনো ভূমিকা, ব্যাখ্যা, বা markdown code fence (```json``` ইত্যাদি) ছাড়া। প্রথম character থেকেই { দিয়ে শুরু হবে এবং } দিয়ে শেষ হবে।"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        480,
+        304
+      ],
+      "id": "9f8b248e-98d5-4196-8c4d-cb5284c2c8f2",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        424,
+        520
+      ],
+      "id": "9b9cb935-b711-4e73-b5f4-a9aff55add98",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "pypRQX18BVPwNi8S",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "d4737273-e8b1-4154-8243-7e573e86a4b9",
+              "leftValue": "={{ $json.body.entry[0].changes[0].field }}",
+              "rightValue": "feed",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "17c07f75-6c15-42f1-9753-1eabdb9cfafe",
+              "leftValue": "={{ $json.body.entry[0].changes[0].value.item }}",
+              "rightValue": "comment",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "23ec136b-3c06-4719-a6cf-44104397307c",
+              "leftValue": "={{ $json.body.entry[0].changes[0].value.verb }}",
+              "rightValue": "add",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        304
+      ],
+      "id": "46e85091-616b-4db5-9da3-99aa50951e67",
+      "name": "Is Comment Event?"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1NZi7fIebPgoLmqAXaBCXizxGdoVirhj3_gH5SX4poZY",
+          "mode": "list",
+          "cachedResultName": "Campaigns",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NZi7fIebPgoLmqAXaBCXizxGdoVirhj3_gH5SX4poZY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1NZi7fIebPgoLmqAXaBCXizxGdoVirhj3_gH5SX4poZY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        552,
+        520
+      ],
+      "id": "55158d4a-b29d-4230-b83a-f1ced4e22f37",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "AGvMvodNMGviLqmg",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"isValid\": { \"type\": \"boolean\" },\n    \"dmMessage\": { \"type\": \"string\" },\n    \"publicReply\": { \"type\": \"string\" }\n  },\n  \"required\": [\"isValid\", \"dmMessage\", \"publicReply\"]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        680,
+        520
+      ],
+      "id": "a9b23de5-9f30-4a2a-a6b6-ff6cee00331d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9f67eca9-48b0-45f0-a863-d7e6bf12c955",
+              "leftValue": "={{ $json.output.isValid }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        880,
+        304
+      ],
+      "id": "ac484b2b-e4c4-4d55-8ba6-58c24901a1d4",
+      "name": "Is Valid Intent?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v26.0/{{ $('Facebook Webhook').item.json.body.entry[0].id }}/messages",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAWCptAHy2MBSGaFmkK4y4R76QKguue0GVJLFiXF6ZAZAvCYiGZC1t2kO5Azg989vZAbPscq2KrriJUSTs5ViZCRyoRWOFG8drpvhZBbVGfZAnE9tSnc8KXUFgZAOqDYrZBZBpCwd5J81hQu48BZAp2tXxcgcP3wwK7GeXHmiofEf50ZBCLQxUFmiPpquLu3iMnRJRala0T6oLS9"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ recipient: { comment_id: $('Facebook Webhook').item.json.body.entry[0].changes[0].value.comment_id }, message: { text: $('AI Agent').item.json.output.dmMessage } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1328,
+        304
+      ],
+      "id": "0b29ceaf-5ac8-442b-8bb4-cf76763ffb20",
+      "name": "Send DM"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v23.0/{{ $('Facebook Webhook').item.json.body.entry[0].changes[0].value.comment_id }}/comments",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAWCptAHy2MBSGaFmkK4y4R76QKguue0GVJLFiXF6ZAZAvCYiGZC1t2kO5Azg989vZAbPscq2KrriJUSTs5ViZCRyoRWOFG8drpvhZBbVGfZAnE9tSnc8KXUFgZAOqDYrZBZBpCwd5J81hQu48BZAp2tXxcgcP3wwK7GeXHmiofEf50ZBCLQxUFmiPpquLu3iMnRJRala0T6oLS9"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.output.publicReply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1104,
+        304
+      ],
+      "id": "8f5f0cc7-3205-4b4d-9e6f-6022e046a922",
+      "name": "Post Public Reply"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v24.0/{{ $('Facebook Webhook').item.json.body.entry[0].changes[0].value.comment_id }}/comments",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAWCptAHy2MBSGaFmkK4y4R76QKguue0GVJLFiXF6ZAZAvCYiGZC1t2kO5Azg989vZAbPscq2KrriJUSTs5ViZCRyoRWOFG8drpvhZBbVGfZAnE9tSnc8KXUFgZAOqDYrZBZBpCwd5J81hQu48BZAp2tXxcgcP3wwK7GeXHmiofEf50ZBCLQxUFmiPpquLu3iMnRJRala0T6oLS9"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "form-urlencoded",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "message",
+              "value": "={{ $json.output.publicReply }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1104,
+        304
+      ],
+      "id": "8f5f0cc7-3205-4b4d-9e6f-6022e046a922",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Verify Webhook?": {
+      "main": [
+        [
+          {
+            "node": "Verification Response",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Facebook Webhook": {
+      "main": [
+        [
+          {
+            "node": "Verify Webhook?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Is Comment Event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Is Valid Intent?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Comment Event?": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Valid Intent?": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send DM": {
+      "main": [
+        []
+      ]
+    },
+    "Post Public Reply": {
+      "main": [
+        [
+          {
+            "node": "Send DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send DM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8d27f6bd-25e6-46ca-81ea-508c5f06f99c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ae7154c4e8ce6100dd5d81009b863dd4bc2b88bd71cc551b464035090ffd6cac"
+  },
+  "nodeGroups": [],
+  "id": "jscfulhfhWBN9NTt",
+  "tags": []
+}
